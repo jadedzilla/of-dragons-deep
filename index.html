@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Of Dragons Deep</title>
 <link rel="icon" type="image/png" href="/src/assets/neptodragon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="/manifest-light.webmanifest">
 <meta name="theme-color" content="#d9d8d2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Dragons Deep">
-<link rel="apple-touch-icon" href="/app-icon-180.png">
+<link rel="apple-touch-icon" href="/app-icon-180-80a02e4c.png">
 <!-- iOS launch screens, written by scripts/app-icons.mjs -->
 <!-- splash:start -->
 <link rel="apple-touch-startup-image" href="/splash/splash-750x1334-light.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)">
@@ -61,9 +61,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600&family=Montserrat:ital,wght@0,500;1,500&family=Rethink+Sans:ital,wght@0,400;0,600;1,400&family=Neuton:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
 <!-- light or dark: the saved choice, else the device's setting; set before the first paint. The status bar (theme-color)
-     follows it in the page's top colour as rendered (gradient + paper), as in scripts/app-icons.mjs -->
+     follows it in the page's top colour as rendered (gradient + paper), and so does the manifest (Android's gesture bar
+     and launch screen; picked up when the app is installed or Chrome next updates it), as in scripts/app-icons.mjs -->
 <script>(()=>{const h=document.documentElement;try{h.dataset.theme=localStorage.getItem("odd-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch{h.dataset.theme="dark"}
-const bar=()=>document.querySelector('meta[name="theme-color"]').content=h.dataset.theme==="light"?"#d9d8d2":"#272622";bar();new MutationObserver(bar).observe(h,{attributeFilter:["data-theme"]})})()</script>
+const bar=()=>{const t=h.dataset.theme==="light"?"light":"dark",m=document.querySelector('link[rel="manifest"]');document.querySelector('meta[name="theme-color"]').content=t==="light"?"#d9d8d2":"#272622";m.setAttribute("href",m.getAttribute("href").replace(/manifest-\w+/,"manifest-"+t))};bar();new MutationObserver(bar).observe(h,{attributeFilter:["data-theme"]})})()</script>
 </head>
 <body>
 <div id="root"></div>

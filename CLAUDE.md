@@ -22,7 +22,7 @@ Built with **React + Vite** (plain JavaScript with JSX), deployed as static file
 - `npm run test:e2e`: end-to-end tests in Chromium (Playwright), against a production build of the committed data (no refresh) with the network blocked
 - `npm run data`: refreshes the game data in `src/data/` from XIVAPI and Teamcraft (`scripts/update-data.mjs`; needs v2.xivapi.com and raw.githubusercontent.com, uses a proxy from `HTTPS_PROXY` by itself) and reports what changed (new fish, patch); a file is only rewritten when it changed; a source that can't be reached keeps its committed file. Commit the refreshed files now and then so tests and dev use current data
 - `npm run fetch:icons`: rebuilds the fish icon sprite sheets in `src/assets/icons/` (needs Playwright's Chromium for WebP); `npm run data` says when new fish need it
-- `npm run app-icons`: regenerate the home-screen icons and iOS launch screens in `public/` from the dragon (`src/assets/neptodragon.png`) and rewrite their links in `index.html` (between the `splash` markers)
+- `npm run app-icons`: regenerate the home-screen icons, both manifests and the iOS launch screens in `public/` from the dragon (`src/assets/neptodragon.png`) and rewrite their links in `index.html`; the app's name and description live in the script
 
 **Deploy:** `.github/workflows/pages.yml` runs `npm ci`, `npm run data`, `npm run lint`, `npm test` and `npm run build:app` on every push to `main` and daily at 11:17 UTC (so a new patch goes live without a push; GitHub pauses schedules after 60 days without repo activity), and publishes `dist/` to GitHub Pages (custom domain set in the repo's Settings → Pages; DNS: CNAME `ofdragonsdeep` → `jadedzilla.github.io`). Vite's `base` is `./`, so every URL stays relative and the build also works from a sub-path.
 
@@ -30,7 +30,8 @@ Built with **React + Vite** (plain JavaScript with JSX), deployed as static file
 
 ```
 index.html               page shell (fonts, theme script before first paint, #root)
-public/                  copied as is: home-screen icons, splash/ (iOS launch screens), manifest.webmanifest, robots.txt
+public/                  copied as is: home-screen icons (hashed names), splash/ (iOS launch screens),
+                         manifest-light / manifest-dark.webmanifest, robots.txt (all but robots.txt from `npm run app-icons`)
 src/
   main.jsx               mounts <App/>, imports the stylesheets in cascade order
   App.jsx                app-wide state (fish lists, caught, marks, progress) in a context, nav, title bar, tabs,
@@ -112,7 +113,7 @@ All of it is fetched at build time by `scripts/update-data.mjs` into `src/data/`
 ### Everywhere
 - **Loading placeholders** (shimmering shapes) wherever something loads, including a page opened directly by its hash; no shimmer with reduced motion.
 - **Credit line** at the bottom of every page: "created with 🐟 by jadedzilla".
-- **Home-screen app:** standalone manifest (`start_url`/`scope` `./`, background and theme `#d9d8d2`, icons 192/512 + maskable); the icons are the dragon on a flat `#d9d8d2` (the light page's top; the dragon's outline is lost on the dark one). iOS: launch screens per iPhone/iPad size in portrait, light and dark (`prefers-color-scheme`), the dragon over the title in Neuton; status bar style `default`. The status bar colour (`theme-color`) follows the app's own light/dark choice: `#d9d8d2` / `#272622`, the page's top as rendered, set by the script in `index.html`. Safe-area padding stays for notches; no service worker.
+- **Home-screen app:** two standalone manifests, one per mode (same `id` `./`, `start_url`/`scope` `./`, background and theme `#d9d8d2` light / `#272622` dark, icons 192/512 + maskable); the script in `index.html` links the current mode's, so Android's gesture bar and launch screen match it (taken when the app is installed or Chrome next updates it). The icons are the dragon on a flat `#d9d8d2` (the light page's top; the dragon's outline is lost on the dark one), with a content hash in their names so phones don't keep a cached icon. iOS: launch screens per iPhone/iPad size in portrait, light and dark (`prefers-color-scheme`), the dragon over the title in Neuton; status bar style `default`. The status bar colour (`theme-color`) follows the app's own light/dark choice: `#d9d8d2` / `#272622`, the page's top as rendered, set by the script in `index.html`. Safe-area padding stays for notches; no service worker.
 
 ## Design
 
